@@ -1,6 +1,8 @@
 import express from 'express';
 const router = express.Router();
 import sarthiController from '../../controller/sarthi.js'
+import upload from '../../database/config/multer.js';
+
 
 //signUp API
 router.post('/operations/signUp',async(req,res)=>{
@@ -18,10 +20,14 @@ router.post('/operations/introStatusUpDate',async(req,res)=>{
 })
 
 //Driver Document Upload
-router.post('/operations/uploadDocumentForVerification',async(req,res)=>{
+router.post('/operations/uploadDocumentForVerification',upload.single("file"),async(req,res)=>{
   return sarthiController.uploadDocument(req,res);
 });
 
+//getAllDocument
+router.post('/operations/getAllDocument',async(req,res)=>{
+   return sarthiController.getAllDocument(req,res);
+})
 export default router;
 
 

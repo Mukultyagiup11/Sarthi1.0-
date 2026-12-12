@@ -73,6 +73,14 @@ const uploadDocument = async(req,res)=>{
 }
 
 
+const getAllDocument = async(req,res)=>{
+  try {
+   
+  } catch (error) {
+   
+  }
+}
+
 export default {
      signUp,
      login,

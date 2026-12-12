@@ -1,6 +1,6 @@
-import cloudinary from "../../database/config/cloudinary";
-import uploadToCloudinary from "../../database/config/cloudinaryUpload";
-import connection from "../../database/utils/connection";
+import cloudinary from "../../database/config/cloudinary.js";
+import uploadToCloudinary from "../../database/config/cloudinaryUpload.js";
+import connection from "../../database/utils/connection.js";
 
 import * as q from "../../database/models/document.js";
 import { fileTypeFromBuffer } from "file-type";
@@ -44,7 +44,7 @@ export const uploadSingleDoc = async (data) => {
       };
     }
     lockAcquired = true;
-    const [captainRows] = writer.query(q.checkCaptainAccountQuery, [captainId]);
+    const [captainRows] = await writer.query(q.checkCaptainAccountQuery, [captainId]);
     if (!captainRows.length) {
       console.log(`Captain does not exist.`);
       return {
@@ -127,7 +127,7 @@ export const uploadSingleDoc = async (data) => {
       documentType,
       captainId,
       resourceType,
-      detectedFile.mime,
+      detectedFile.ext,
     );
     //Insert doc data in database:
     await writer.query(q.uploadCaptainDocumentQuery, [
@@ -160,10 +160,14 @@ export const uploadSingleDoc = async (data) => {
         data: {
           documentType: normalizedDocumentType,
           verificationSstatus: "PENDING",
+          doc:uploadedAsset.secure_url
         },
       },
     };
   } catch (error) {
+    console.error("UPLOAD DOCUMENT ERROR:", error);
+    console.error("ERROR MESSAGE:", error.message);
+    console.error("ERROR STACK:", error.stack);
     if (uploadedAsset) {
       try {
         await cloudinary.uploader.destroy(uploadedAsset.public_id, {
