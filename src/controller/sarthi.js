@@ -1,6 +1,7 @@
 import validationFunction from "./validation.js"
 import authenticationService from '../services/Authentication/signUp.js';
 import homeService from "../services/main/home.js";
+import documentService from "../services/main/documentation.js";
 
 export const signUp = async(req,res)=>{
    try {
@@ -56,9 +57,25 @@ export const introApp = async(req,res)=>{
    }
 }
 
+const uploadDocument = async(req,res)=>{
+      try {
+         const data = validationFunction.validateFormRequest(req,res);
+         if(!data)return;
+         const result = await documentService.uploadSingleDoc(data);
+         return res.status(result.statusCode).send(result.body);
+      } catch (error) {
+         console.log(`Error in uploading thr document.`);
+         return res.status(500).send({
+            success:false,
+            message:`Error in uploading thr document.`
+      })
+   }
+}
+
 
 export default {
      signUp,
      login,
-     introApp
+     introApp,
+     uploadDocument
 }
