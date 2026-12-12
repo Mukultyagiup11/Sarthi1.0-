@@ -24,9 +24,9 @@ router.post('/operations/uploadDocumentForVerification',upload.single("file"),as
   return sarthiController.uploadDocument(req,res);
 });
 
-//getAllDocument
-router.post('/operations/getAllDocument',async(req,res)=>{
-   return sarthiController.getAllDocument(req,res);
+//getCaptainStatus API
+router.post('/operations/getCaptainDocStatus',async(req,res)=>{
+   return sarthiController.getCaptainDocStatus(req,res);
 })
 export default router;
 

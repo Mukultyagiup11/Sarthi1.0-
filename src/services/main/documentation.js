@@ -199,7 +199,73 @@ export const uploadSingleDoc = async (data) => {
   }
 };
 
+export const getCaptainDocStatus = async(data)=>{
+  const {captainId,type}= data;
+  if(!captainId || !type){
+     console.log(`captainId and type are required.`);
+     return {
+      statusCode:400,
+      body:{
+        success:false,
+        message:`captainId and type are required.`
+      }
+     }
+  }
+  let reader;
+  try {
+      reader = await connection.getReaderConnection(type);
+      const [captainRow] = await reader.query(q.checkCaptainAccountQuery,[captainId]);
+      if(!captainRow.length){
+        return {
+          statusCode:400,
+          body:{
+            success:false,
+            message:`Inavlid captain account.`
+          }
+        }
+      }
+     const [documentRows] = await reader.query(q.getAllCaptainDocumentsQuery,[captainId]);
+     const documents = documentRows.map((document)=>({
+          documentType:document.document_type,
+          documnetName:document.document_name,
+          isRequired:document.is_required,
+          status:document.verification_status||'NOT UPLOADED',
+          rejectionReason:document.rejection_reason?document.rejection_reason:'',
+          uploadedAt:document.uploaded_at,
+          verifiedAt:document.verified_at
+     }));
+
+    const canRide = documents.filter(document => document.isRequired).every(document => document.status === 'APPROVED');
+
+    return {
+      statusCode:200,
+      body:{
+        success:true,
+        data:{
+          documents,
+          canRide
+        }
+      }
+    }
+    
+  } catch (error) {
+      console.log(`Internal server Error.`,error);
+      return {
+        statusCode:500,
+        body:{
+          success:false,
+          message:`Internal server error.`
+        }
+      }
+  }finally{
+     if(reader){
+        await reader.end();
+     }
+  }
+}
+
 
 export default { 
-    uploadSingleDoc
+    uploadSingleDoc,
+    getCaptainDocStatus
 }

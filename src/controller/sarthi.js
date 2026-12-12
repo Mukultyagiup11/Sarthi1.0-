@@ -73,11 +73,18 @@ const uploadDocument = async(req,res)=>{
 }
 
 
-const getAllDocument = async(req,res)=>{
+const getCaptainDocStatus = async(req,res)=>{
   try {
-   
+     const data = validationFunction.validateRequest(req,res);
+     if(!data)return;
+     const result = await documentService.getCaptainDocStatus(data);
+     return res.status(result.statusCode).send(result.body);
   } catch (error) {
-   
+      console.log(`Error in getting the status of all docs of captain.`);
+      return res.status(500).send({
+         success:false,
+         message:`Error in getting the status of all docs of captain.`
+      })
   }
 }
 
@@ -85,5 +92,6 @@ export default {
      signUp,
      login,
      introApp,
-     uploadDocument
+     uploadDocument,
+     getCaptainDocStatus
 }
